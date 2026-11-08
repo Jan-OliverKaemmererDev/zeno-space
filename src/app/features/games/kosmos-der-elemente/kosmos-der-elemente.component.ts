@@ -108,13 +108,6 @@ export class KosmosDerElementeComponent implements AfterViewInit, OnDestroy {
     });
   });
 
-  readonly itemCountLabel = computed(() => {
-    const mode = this.activeMode();
-    if (mode === 'periodic') return '118 Elemente';
-    if (mode === 'molecules') return `${this.filteredMolecules().length} Stoffe`;
-    return `${this.filteredSpecies().length} Spezies`;
-  });
-
   // ---------------------------------------------------------------------------
   // Three.js State
   // ---------------------------------------------------------------------------

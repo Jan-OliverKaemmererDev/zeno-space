@@ -14,7 +14,6 @@ export class KosmosHeaderComponent {
   readonly activeMode = input.required<CosmosViewMode>();
   readonly searchQuery = input<string>('');
   readonly isSoundEnabled = input<boolean>(true);
-  readonly itemCountLabel = input<string>('');
 
   readonly searchChange = output<string>();
   readonly toggleSound = output<void>();
