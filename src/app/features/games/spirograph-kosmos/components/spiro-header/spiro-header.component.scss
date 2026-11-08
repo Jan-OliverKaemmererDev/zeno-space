@@ -1,0 +1,213 @@
+@use 'styles/variables' as v;
+@use 'styles/mixins' as m;
+
+$font-sniglet: 'Sniglet-Regular', 'Sniglet', cursive, sans-serif;
+
+.game-hud-header {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+  gap: 16px;
+
+  @include m.mobile-landscape-short {
+    top: 10px;
+    left: 14px;
+    right: 14px;
+  }
+
+  @include m.mobile-se {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+}
+
+.back-link {
+  font-family: $font-sniglet;
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(254, 240, 138, 0.24) 0%,
+    rgba(245, 158, 11, 0.3) 50%,
+    rgba(217, 119, 6, 0.36) 100%
+  );
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 1px 4px rgba(24, 18, 10, 0.95),
+    0 2px 8px rgba(0, 0, 0, 0.7);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.3),
+    0 0 16px rgba(245, 158, 11, 0.22);
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    transform: translateY(-2px) scale(1.03);
+    background: linear-gradient(
+      135deg,
+      rgba(254, 240, 138, 0.36) 0%,
+      rgba(245, 158, 11, 0.42) 50%,
+      rgba(217, 119, 6, 0.48) 100%
+    );
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.4),
+      0 0 24px rgba(245, 158, 11, 0.35);
+  }
+}
+
+.back-icon {
+  font-size: 1.1rem;
+}
+
+.hud-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.stat-pill-wrapper {
+  position: relative;
+}
+
+.stat-pill {
+  font-family: $font-sniglet;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(14, 26, 46, 0.85);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: v.$color-text-primary;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+
+  &:hover,
+  &.is-active {
+    border-color: v.$color-accent-lavender;
+    background: rgba(139, 92, 246, 0.2);
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.4),
+      0 0 16px rgba(139, 92, 246, 0.25);
+  }
+}
+
+.spiro-symbol {
+  font-size: 1.1rem;
+}
+
+.spiro-text {
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.stat-bubble {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(14, 26, 46, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: v.$color-text-muted;
+  font-size: 0.82rem;
+
+  .stat-num {
+    font-weight: 700;
+    color: v.$color-accent-cyan;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(14, 26, 46, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: v.$color-text-primary;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .btn-icon {
+    font-size: 1.05rem;
+  }
+
+  .btn-label {
+    font-family: $font-sniglet;
+    font-size: 0.9rem;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: v.$color-accent-lavender;
+    background: rgba(139, 92, 246, 0.22);
+  }
+
+  &.active {
+    border-color: v.$color-accent-cyan;
+    background: rgba(56, 189, 248, 0.25);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+  }
+
+  &.preset-btn {
+    border-color: rgba(250, 204, 21, 0.4);
+    background: rgba(250, 204, 21, 0.12);
+
+    &:hover {
+      background: rgba(250, 204, 21, 0.25);
+    }
+  }
+
+  &.audio-btn.muted {
+    opacity: 0.6;
+    border-color: rgba(248, 113, 113, 0.4);
+  }
+}
+
+@media (max-width: 640px) {
+  .game-hud-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hud-center {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}

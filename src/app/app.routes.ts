@@ -77,6 +77,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'game/spirograph-kosmos',
+    loadComponent: () =>
+      import('./features/games/spirograph-kosmos/spirograph-kosmos.component').then(
+        (m) => m.SpirographKosmosComponent,
+      ),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

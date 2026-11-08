@@ -435,6 +435,60 @@ export class GameRegistryService {
           'Erforsche die Bausteine des Universums von der atomaren Ebene über chemische Moleküle bis zum Bauplan des Lebens.',
       },
     },
+    {
+      id: 'spirograph-kosmos',
+      title: 'Spirograph-Kosmos',
+      subtitle: 'Licht, Kurven & Geometrie',
+      description:
+        'Erschaffe leuchtende geometrische Kunstwerke mit rotierenden Zahnrädern. Experimentiere mit Zykloiden, harmonischen Farbverläufen, Neon-Glow und Moiré-Mustern.',
+      badge: 'Creative',
+      category: 'mathematik',
+      route: '/game/spirograph-kosmos',
+      icon: 'spirograph',
+      primaryColor: '#38bdf8',
+      glowColor: 'rgba(56, 189, 248, 0.35)',
+      tags: ['Mathematik', 'Kunst'],
+      floatDelay: '2.5s',
+      floatDuration: '10s',
+      sizeClass: 'bubble--lg',
+      controls: {
+        keyboard: [
+          {
+            type: 'space',
+            keys: ['LEERTASTE'],
+            label: 'Zeichnen / Pause',
+          },
+          {
+            type: 'inline',
+            keys: ['G'],
+            label: 'Zahnräder umschalten',
+          },
+          {
+            type: 'inline',
+            keys: ['L'],
+            label: 'Ebene fixieren (+)',
+          },
+          {
+            type: 'inline',
+            keys: ['C'],
+            label: 'Aktuelle Kurve löschen',
+          },
+          {
+            type: 'inline',
+            keys: ['ESC'],
+            label: 'Zurück zur Übersicht',
+          },
+        ],
+        mouse: {
+          leftClick: true,
+          drag: true,
+          label:
+            'Zahnrad mit der Maus im Kreis kurbeln oder automatischen Fluss genießen',
+        },
+        objective:
+          'Erschaffe faszinierende mathematische Blüten- und Sterngebilde in leuchtenden Farben.',
+      },
+    },
   ]);
 
   /**

@@ -1,0 +1,117 @@
+<header class="game-hud-header">
+  <!-- Back Button (Zeno-Space Hub) -->
+  <a routerLink="/" fragment="bubble-hub" class="back-link" aria-label="Zurückkehren zur Übersicht">
+    <span class="back-icon" aria-hidden="true">←</span>
+    <span>Zurückkehren</span>
+  </a>
+
+  <!-- Live Stats Pill & Info -->
+  <div class="hud-center" aria-live="polite">
+    <div class="stat-pill-wrapper">
+      <button
+        type="button"
+        class="stat-pill spiro-snippet-pill"
+        [class.is-active]="showBubble()"
+        (click)="toggleSpeechBubble($event)"
+        title="Spirograph Geometrie & Mathematik anzeigen"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="showBubble()"
+      >
+        <span class="spiro-symbol" aria-hidden="true">🌀</span>
+        <span class="spiro-text">
+          {{ stats().petals }} Petalen • {{ stats().denominator }} Runden
+        </span>
+      </button>
+
+      @if (showBubble()) {
+        <app-spiro-speech-bubble
+          [stats]="stats()"
+          [gearConfig]="gearConfig()"
+          [isClosing]="isClosingBubble()"
+          (close)="closeSpeechBubble()"
+        ></app-spiro-speech-bubble>
+      }
+    </div>
+
+    <!-- Active Layers Count Badge -->
+    @if (layerCount() > 0) {
+      <div class="stat-bubble layer-bubble" title="Anzahl aktiver Farb-Schichten">
+        <span class="stat-num">{{ layerCount() + 1 }}</span>
+        <span class="stat-text">Schichten</span>
+      </div>
+    }
+  </div>
+
+  <!-- Action Quick Dock (Gears, Presets, Export, Audio) -->
+  <div class="header-actions">
+    <!-- Presets Button -->
+    <button
+      type="button"
+      class="header-btn preset-btn"
+      (click)="openPresets.emit()"
+      title="Wunderschöne Muster-Vorlagen entdecken"
+      aria-label="Vorlagen öffnen"
+    >
+      <span class="btn-icon" aria-hidden="true">⭐</span>
+      <span class="btn-label">Vorlagen</span>
+    </button>
+
+    <!-- Toggle Gears Visibility -->
+    <button
+      type="button"
+      class="header-btn"
+      [class.active]="showGears()"
+      (click)="toggleGears.emit()"
+      [title]="showGears() ? 'Zahnräder ausblenden (Nur Kunstwerk)' : 'Zahnräder einblenden'"
+      aria-label="Zahnrad-Sichtbarkeit umschalten"
+    >
+      <span class="btn-icon" aria-hidden="true">⚙️</span>
+    </button>
+
+    <!-- Fix Layer -->
+    <button
+      type="button"
+      class="header-btn"
+      (click)="newLayer.emit()"
+      title="Aktuelle Kurve als Schicht fixieren (+ Neue Schicht beginnen)"
+      aria-label="Neue Schicht"
+    >
+      <span class="btn-icon" aria-hidden="true">📑</span>
+    </button>
+
+    <!-- Export Menu / PNG Button -->
+    <button
+      type="button"
+      class="header-btn export-btn"
+      (click)="exportPng.emit()"
+      title="Als hochauflösendes Bild (PNG) herunterladen"
+      aria-label="Bild exportieren"
+    >
+      <span class="btn-icon" aria-hidden="true">📷</span>
+    </button>
+
+    <!-- Export SVG Button -->
+    <button
+      type="button"
+      class="header-btn"
+      (click)="exportSvg.emit()"
+      title="Als Vektorgrafik (SVG) herunterladen"
+      aria-label="Vektor exportieren"
+    >
+      <span class="btn-icon" aria-hidden="true">📐</span>
+    </button>
+
+    <!-- Mute / Unmute Button -->
+    <button
+      type="button"
+      class="header-btn audio-btn"
+      [class.muted]="isMuted()"
+      (click)="toggleMute.emit()"
+      [title]="isMuted() ? 'Audio aktivieren' : 'Audio stummschalten'"
+      aria-label="Audio umschalten"
+    >
+      <span class="btn-icon" aria-hidden="true">{{ isMuted() ? '🔇' : '♫' }}</span>
+    </button>
+  </div>
+</header>
+

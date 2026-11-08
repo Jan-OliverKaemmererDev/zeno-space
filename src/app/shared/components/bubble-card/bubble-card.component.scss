@@ -127,6 +127,14 @@
     }
   }
 
+  &.card--spirograph-kosmos {
+    border-radius: 54px 32px 60px 28px / 34px 58px 30px 54px;
+
+    &:hover {
+      border-radius: 44px 42px 46px 38px / 40px 48px 38px 46px;
+    }
+  }
+
   @media (max-width: 768px) {
     width: min(290px, calc(100vw - 32px));
     min-height: 275px;

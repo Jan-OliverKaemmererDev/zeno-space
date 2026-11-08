@@ -1,0 +1,48 @@
+<main class="spiro-game-wrapper" role="application" aria-label="Spirograph-Kosmos: Geometrie des Lichts">
+  <!-- Top Glass HUD Header -->
+  <app-spiro-header
+    [stats]="stats()"
+    [gearConfig]="gearConfig()"
+    [showGears]="showGears()"
+    [isMuted]="audioService.isMuted()"
+    [layerCount]="pastLayers().length"
+    (toggleGears)="toggleGears()"
+    (toggleMute)="toggleMute()"
+    (exportPng)="exportPng()"
+    (exportSvg)="exportSvg()"
+    (newLayer)="commitActiveLayer()"
+    (clearAll)="clearAllLayers()"
+    (openPresets)="openPresetsModal()"
+  ></app-spiro-header>
+
+  <!-- Interactive 2D Canvas Stage -->
+  <app-spiro-canvas
+    #spiroCanvas
+    [gearConfig]="gearConfig()"
+    [penConfig]="penConfig()"
+    [isPlaying]="isPlaying()"
+    [speedMultiplier]="speedMultiplier()"
+    [showGears]="showGears()"
+    [pastLayers]="pastLayers()"
+    (statsChange)="onStatsChange($event)"
+    (loopCompleted)="onLoopCompleted()"
+  ></app-spiro-canvas>
+
+  <!-- Bottom Floating Glass Control Dock -->
+  <app-spiro-controls
+    [gearConfig]="gearConfig()"
+    [penConfig]="penConfig()"
+    [isPlaying]="isPlaying()"
+    [speedMultiplier]="speedMultiplier()"
+    [layers]="pastLayers()"
+    (gearConfigChange)="gearConfig.set($event)"
+    (penConfigChange)="penConfig.set($event)"
+    (togglePlay)="togglePlay()"
+    (speedChange)="setSpeed($event)"
+    (resetCurrent)="resetCurrentCurve()"
+    (clearAllLayers)="clearAllLayers()"
+    (commitLayer)="commitActiveLayer()"
+    (selectPreset)="applyPreset($event)"
+  ></app-spiro-controls>
+</main>
+

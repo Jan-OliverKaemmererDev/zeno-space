@@ -1,0 +1,68 @@
+<div
+  class="spiro-speech-bubble"
+  [class.closing]="isClosing()"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Spirograph Mathematik und Weisheit"
+  (click)="$event.stopPropagation()"
+>
+  <!-- Decorative Notch -->
+  <div class="bubble-notch" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <div class="bubble-header">
+    <div class="bubble-title-group">
+      <span class="bubble-icon" aria-hidden="true">🌀</span>
+      <h3 class="bubble-title">Geometrie des Spirographen</h3>
+    </div>
+    <button
+      type="button"
+      class="bubble-close-btn"
+      (click)="onCloseClick($event)"
+      aria-label="Dialog schließen"
+    >
+      ×
+    </button>
+  </div>
+
+  <!-- Body Content -->
+  <div class="bubble-body">
+    <p class="bubble-intro">
+      Der Spirograph verwebt Mathematik in lebendige Kunst. Das Verhältnis zwischen Ring 
+      <strong>(R = {{ gearConfig().fixedRadius }})</strong> und Zahnrad 
+      <strong>(r = {{ gearConfig().wheelRadius }})</strong> bestimmt das kosmische Schwingungsmuster.
+    </p>
+
+    <!-- Formula snippet card -->
+    <div class="math-card">
+      <div class="math-row">
+        <span class="math-label">Bruch gekürzt:</span>
+        <span class="math-value">{{ stats().numerator }} / {{ stats().denominator }}</span>
+      </div>
+      <div class="math-row">
+        <span class="math-label">Blütenblätter (Petalen):</span>
+        <span class="math-value accent">{{ stats().petals }}</span>
+      </div>
+      <div class="math-row">
+        <span class="math-label">Volle Umrundungen zum Schließen:</span>
+        <span class="math-value">{{ stats().denominator }} Runden</span>
+      </div>
+      <div class="math-row">
+        <span class="math-label">Kurventyp:</span>
+        <span class="math-value">
+          {{ gearConfig().mode === 'hypotrochoid' ? 'Hypotrochoide (Innen)' : 'Epitrochoide (Außen)' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Zen Tip -->
+    <div class="zen-tip">
+      <span class="tip-star">✨</span>
+      <span>
+        <strong>Zen-Tipp:</strong> Schalte neue Ebenen frei, indem du die Farbe oder das Stiftloch 
+        wechselst, ohne die Leinwand zu leeren. Es entstehen atemberaubende Moiré-Muster!
+      </span>
+    </div>
+  </div>
+</div>
+

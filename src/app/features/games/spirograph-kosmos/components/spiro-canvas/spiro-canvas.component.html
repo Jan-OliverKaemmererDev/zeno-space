@@ -1,0 +1,24 @@
+<div
+  #containerRef
+  class="spiro-canvas-container"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+  tabindex="0"
+  role="region"
+  aria-label="Spirograph Interaktive Zeichenfläche"
+>
+  <!-- Ambient Space Dust Background -->
+  <div class="canvas-ambient-glow" aria-hidden="true"></div>
+
+  <!-- Persistent Drawing Canvas -->
+  <canvas #drawingCanvas class="spiro-layer-canvas drawing-canvas" aria-hidden="true"></canvas>
+
+  <!-- Interactive Overlay Canvas (Gears, Pen Cursor & Sparkles) -->
+  <canvas #overlayCanvas class="spiro-layer-canvas overlay-canvas" aria-hidden="true"></canvas>
+
+  <!-- Centered Subtle Grid / Zen Rings Background -->
+  <div class="zen-crosshairs" aria-hidden="true"></div>
+</div>
+

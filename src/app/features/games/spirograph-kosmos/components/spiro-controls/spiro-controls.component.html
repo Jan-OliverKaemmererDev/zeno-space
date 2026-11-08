@@ -1,0 +1,369 @@
+<div class="spiro-controls-dock" [class.collapsed]="isCollapsed()">
+  <!-- Main Dock Bar -->
+  <div class="dock-bar">
+    <!-- Play / Pause Action Button -->
+    <button
+      type="button"
+      class="dock-play-btn"
+      [class.playing]="isPlaying()"
+      (click)="togglePlay.emit()"
+      [title]="isPlaying() ? 'Pause (Leertaste)' : 'Zeichnen fortsetzen (Leertaste)'"
+      aria-label="Wiedergabe umschalten"
+    >
+      <span class="play-icon" aria-hidden="true">{{ isPlaying() ? '⏸' : '▶' }}</span>
+      <span class="play-label">{{ isPlaying() ? 'Pause' : 'Zeichnen' }}</span>
+    </button>
+
+    <!-- Speed Multiplier Pills -->
+    <div class="speed-group" role="group" aria-label="Zeichengeschwindigkeit">
+      @for (spd of [1, 2, 5, 15]; track spd) {
+        <button
+          type="button"
+          class="speed-pill"
+          [class.active]="speedMultiplier() === spd"
+          (click)="speedChange.emit(spd)"
+          [title]="'Geschwindigkeit ' + spd + 'x'"
+        >
+          {{ spd === 15 ? '⚡ Warp' : spd + 'x' }}
+        </button>
+      }
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <!-- Tab Buttons -->
+    <div class="dock-tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'gears' && !isCollapsed()"
+        (click)="setTab('gears')"
+        title="Zahnrad-Größen & Modus konfigurieren"
+      >
+        <span class="tab-icon" aria-hidden="true">⚙️</span>
+        <span class="tab-label">Zahnräder</span>
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'colors' && !isCollapsed()"
+        (click)="setTab('colors')"
+        title="Farben, Glühen & Lichteffekte anpassen"
+      >
+        <span class="tab-icon" aria-hidden="true">🎨</span>
+        <span class="tab-label">Licht & Farben</span>
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn preset-tab"
+        [class.active]="activeTab() === 'presets' && !isCollapsed()"
+        (click)="setTab('presets')"
+        title="Galerie spektakulärer Voreinstellungen"
+      >
+        <span class="tab-icon" aria-hidden="true">✨</span>
+        <span class="tab-label">Vorlagen</span>
+      </button>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <!-- Layer & Reset Actions -->
+    <div class="quick-actions">
+      <button
+        type="button"
+        class="action-icon-btn layer-commit-btn"
+        (click)="commitLayer.emit()"
+        title="Ebene fixieren (+ Neue Ebene darüber zeichnen)"
+        aria-label="Neue Ebene"
+      >
+        <span>+ Ebene</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-icon-btn"
+        (click)="resetCurrent.emit()"
+        title="Aktuelle Kurve zurücksetzen"
+        aria-label="Zurücksetzen"
+      >
+        <span aria-hidden="true">↺</span>
+      </button>
+
+      <button
+        type="button"
+        class="action-icon-btn danger"
+        (click)="clearAllLayers.emit()"
+        title="Alles löschen (Leinwand leeren)"
+        aria-label="Leinwand leeren"
+      >
+        <span aria-hidden="true">🗑</span>
+      </button>
+
+      <button
+        type="button"
+        class="collapse-btn"
+        (click)="toggleCollapse()"
+        [title]="isCollapsed() ? 'Bedienfeld aufklappen' : 'Bedienfeld zuklappen'"
+        aria-label="Bedienfeld minimieren"
+      >
+        <span class="collapse-icon" aria-hidden="true">{{ isCollapsed() ? '▲' : '▼' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Expandable Content Panel -->
+  @if (!isCollapsed()) {
+    <div class="dock-panel">
+      <!-- 1. GEARS TAB -->
+      @if (activeTab() === 'gears') {
+        <div class="panel-section">
+          <!-- Mode Selector (Hypotrochoid vs Epitrochoid) -->
+          <div class="setting-group">
+            <span class="group-title">Rollen-Modus:</span>
+            <div class="pill-group">
+              <button
+                type="button"
+                class="choice-pill"
+                [class.active]="gearConfig().mode === 'hypotrochoid'"
+                (click)="onModeToggle('hypotrochoid')"
+              >
+                Innere Zykloide (Hypotrochoid)
+              </button>
+              <button
+                type="button"
+                class="choice-pill"
+                [class.active]="gearConfig().mode === 'epitrochoid'"
+                (click)="onModeToggle('epitrochoid')"
+              >
+                Äußere Zykloide (Epitrochoid)
+              </button>
+            </div>
+          </div>
+
+          <!-- Ring Size (R) -->
+          <div class="setting-group">
+            <div class="group-header">
+              <span class="group-title">Ring-Größe (R):</span>
+              <span class="group-value">{{ gearConfig().fixedRadius }} Zähne</span>
+            </div>
+            <div class="pill-group">
+              @for (rSize of ringSizes; track rSize) {
+                <button
+                  type="button"
+                  class="choice-pill sm"
+                  [class.active]="gearConfig().fixedRadius === rSize"
+                  (click)="onFixedRadiusChange(rSize)"
+                >
+                  {{ rSize }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Wheel Size (r) -->
+          <div class="setting-group">
+            <div class="group-header">
+              <span class="group-title">Rad-Größe (r):</span>
+              <span class="group-value">{{ gearConfig().wheelRadius }} Zähne</span>
+            </div>
+            <div class="pill-group">
+              @for (wSize of wheelSizes; track wSize) {
+                <button
+                  type="button"
+                  class="choice-pill sm"
+                  [class.active]="gearConfig().wheelRadius === wSize"
+                  (click)="onWheelRadiusChange(wSize)"
+                >
+                  {{ wSize }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Pen Hole (d) -->
+          <div class="setting-group">
+            <div class="group-header">
+              <span class="group-title">Stift-Loch (Abstand d):</span>
+              <span class="group-value">{{ gearConfig().holeDistance | number: '1.0-1' }}px</span>
+            </div>
+            <div class="pill-group">
+              @for (hole of holeOptions; track hole.factor) {
+                <button
+                  type="button"
+                  class="choice-pill sm"
+                  [class.active]="gearConfig().holeFactor === hole.factor"
+                  (click)="onHoleChange(hole.factor)"
+                >
+                  {{ hole.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- 2. COLORS & LIGHT TAB -->
+      @if (activeTab() === 'colors') {
+        <div class="panel-section">
+          <!-- Color Mode Selection -->
+          <div class="setting-group">
+            <span class="group-title">Farb-Modus:</span>
+            <div class="pill-group">
+              <button
+                type="button"
+                class="choice-pill"
+                [class.active]="penConfig().colorMode === 'rainbow-flow'"
+                (click)="setColorMode('rainbow-flow')"
+              >
+                🌈 Regenbogen-Fluss
+              </button>
+              <button
+                type="button"
+                class="choice-pill"
+                [class.active]="penConfig().colorMode === 'palette'"
+                (click)="setColorMode('palette')"
+              >
+                ✨ Farb-Harmonien
+              </button>
+              <button
+                type="button"
+                class="choice-pill"
+                [class.active]="penConfig().colorMode === 'single'"
+                (click)="setColorMode('single')"
+              >
+                🌟 Neon-Einzelfarbe
+              </button>
+            </div>
+          </div>
+
+          <!-- Palettes Grid (when palette mode active) -->
+          @if (penConfig().colorMode === 'palette') {
+            <div class="setting-group">
+              <span class="group-title">Farbpalette wählen:</span>
+              <div class="palette-grid">
+                @for (pal of palettes; track pal.id) {
+                  <button
+                    type="button"
+                    class="palette-card"
+                    [class.active]="penConfig().paletteId === pal.id"
+                    (click)="setPalette(pal.id)"
+                  >
+                    <span class="pal-icon">{{ pal.icon }}</span>
+                    <span class="pal-name">{{ pal.name }}</span>
+                    <div class="pal-swatches">
+                      @for (c of pal.colors; track c) {
+                        <span class="pal-dot" [style.background]="c"></span>
+                      }
+                    </div>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Single Neon Color Choices -->
+          @if (penConfig().colorMode === 'single') {
+            <div class="setting-group">
+              <span class="group-title">Farbe wählen:</span>
+              <div class="color-swatches">
+                @for (c of ['#38bdf8', '#c084fc', '#f472b6', '#34d399', '#facc15', '#fb923c', '#ffffff']; track c) {
+                  <button
+                    type="button"
+                    class="swatch-btn"
+                    [class.active]="penConfig().singleColor === c"
+                    [style.background]="c"
+                    [style.box-shadow]="'0 0 10px ' + c"
+                    (click)="setSingleColor(c)"
+                  ></button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Stroke & Glow Sliders -->
+          <div class="sliders-row">
+            <div class="slider-item">
+              <div class="slider-header">
+                <span>Strichbreite:</span>
+                <span>{{ penConfig().strokeWidth }}px</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="6"
+                step="0.2"
+                [value]="penConfig().strokeWidth"
+                (input)="setStrokeWidth(+$any($event.target).value)"
+                class="range-slider"
+              />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-header">
+                <span>Neon-Glühen:</span>
+                <span>{{ penConfig().glowIntensity }}px</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="30"
+                step="2"
+                [value]="penConfig().glowIntensity"
+                (input)="setGlowIntensity(+$any($event.target).value)"
+                class="range-slider"
+              />
+            </div>
+          </div>
+
+          <!-- Effect Toggles -->
+          <div class="toggles-row">
+            <button
+              type="button"
+              class="toggle-chip"
+              [class.active]="penConfig().sparkles"
+              (click)="toggleSparkles()"
+            >
+              <span>✨ Sternenstaub-Funken</span>
+            </button>
+            <button
+              type="button"
+              class="toggle-chip"
+              [class.active]="penConfig().additiveBlend"
+              (click)="toggleAdditiveBlend()"
+            >
+              <span>🌟 Additives Leuchten (Bloom)</span>
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- 3. PRESETS TAB -->
+      @if (activeTab() === 'presets') {
+        <div class="panel-section presets-section">
+          <div class="presets-grid">
+            @for (preset of presets; track preset.id) {
+              <div
+                class="preset-card"
+                (click)="selectPreset.emit(preset)"
+                role="button"
+                tabindex="0"
+              >
+                <div class="preset-banner" [style.background]="preset.previewGradient">
+                  <span class="preset-badge">{{ preset.badge }}</span>
+                </div>
+                <div class="preset-info">
+                  <h4 class="preset-title">{{ preset.title }}</h4>
+                  <p class="preset-subtitle">{{ preset.subtitle }}</p>
+                  <p class="preset-desc">{{ preset.description }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
