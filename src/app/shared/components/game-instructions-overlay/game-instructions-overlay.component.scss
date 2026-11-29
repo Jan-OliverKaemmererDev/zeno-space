@@ -58,14 +58,12 @@ $font-sniglet: 'Sniglet-Regular', 'Sniglet', cursive, sans-serif;
   width: 100%;
   max-width: min(640px, calc(100vw - 2.5rem));
   max-height: min(88vh, 88dvh);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   box-sizing: border-box;
   border-radius: 38px 28px 40px 26px / 28px 40px 26px 38px;
-  padding: 2rem 2.25rem 1.75rem;
+  padding: 0;
   margin: auto;
   font-family: $font-sniglet;
 
@@ -86,15 +84,83 @@ $font-sniglet: 'Sniglet-Regular', 'Sniglet', cursive, sans-serif;
   color: #f1f5f9;
   transform-origin: center center;
   animation: balloon-inflate 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.card-scroll-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  padding: 2rem 2.25rem 1.75rem;
+
+  // Hide native scrollbar; replaced by floating .card-custom-scrollbar overlay
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 
   &::-webkit-scrollbar {
-    width: 6px;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
-  &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
+}
+
+// Floating, shortened, vertically centered overlay scrollbar
+.card-custom-scrollbar {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0.68);
+  width: 5px;
+  height: clamp(76px, 38%, 165px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10;
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.2s ease,
+    background 0.2s ease;
+
+  &.is-visible {
+    opacity: 0.68;
+    transform: translateY(-50%) scaleY(1);
+  }
+
+  &:hover,
+  &.is-scrolling,
+  &.is-dragging {
+    opacity: 1;
+    width: 7px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.card-scrollbar-thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  min-height: 20px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--game-color, #93c5fd) 75%, #ffffff),
+    color-mix(in srgb, var(--game-color, #93c5fd) 45%, rgba(255, 255, 255, 0.35))
+  );
+  box-shadow: 0 0 10px var(--game-glow, rgba(147, 197, 253, 0.4));
+  cursor: grab;
+  transition: top 0.06s linear, box-shadow 0.2s ease;
+
+  &:active {
+    cursor: grabbing;
   }
 }
 
@@ -242,8 +308,11 @@ $font-sniglet: 'Sniglet-Regular', 'Sniglet', cursive, sans-serif;
   .game-instructions-card {
     max-width: min(580px, calc(100vw - 2rem));
     max-height: min(90vh, 90dvh);
-    padding: 1.75rem 1.75rem 1.5rem;
     border-radius: 32px 24px 34px 22px / 24px 34px 22px 32px;
+  }
+
+  .card-scroll-viewport {
+    padding: 1.75rem 1.75rem 1.5rem;
   }
 }
 
@@ -258,8 +327,15 @@ $font-sniglet: 'Sniglet-Regular', 'Sniglet', cursive, sans-serif;
   .game-instructions-card {
     max-width: 100%;
     max-height: min(92vh, 92dvh);
-    padding: 1.35rem 1.15rem 1.15rem;
     border-radius: 28px 20px 28px 18px / 20px 28px 18px 28px;
+  }
+
+  .card-scroll-viewport {
+    padding: 1.35rem 1.15rem 1.15rem;
+  }
+
+  .card-custom-scrollbar {
+    right: 7px;
   }
 
   .game-instructions-controls {
@@ -289,8 +365,11 @@ $font-sniglet: 'Sniglet-Regular', 'Sniglet', cursive, sans-serif;
 
   .game-instructions-card {
     max-height: min(94vh, 94dvh);
-    padding: 1.15rem 0.85rem 0.85rem;
     border-radius: 24px 16px 24px 16px / 16px 24px 16px 24px;
+  }
+
+  .card-scroll-viewport {
+    padding: 1.15rem 0.85rem 0.85rem;
   }
 }
 
@@ -303,8 +382,11 @@ $font-sniglet: 'Sniglet-Regular', 'Sniglet', cursive, sans-serif;
 
   .game-instructions-card {
     max-height: min(96vh, 96dvh);
-    padding: 0.85rem 1.25rem 0.75rem;
     border-radius: 24px 16px 24px 16px / 16px 24px 16px 24px;
+  }
+
+  .card-scroll-viewport {
+    padding: 0.85rem 1.25rem 0.75rem;
   }
 
   .game-instructions-controls {

@@ -54,9 +54,24 @@ export class GameInstructionsOverlayComponent implements OnInit, AfterViewInit, 
   private readonly el = inject(ElementRef);
 
   @ViewChild('cardRef') cardRef?: ElementRef<HTMLElement>;
+  @ViewChild('scrollViewportRef') scrollViewportRef?: ElementRef<HTMLElement>;
 
   /** Whether the modal is currently executing its exit animation. */
   readonly isClosing = signal<boolean>(false);
+
+  /** Floating custom scrollbar state. */
+  readonly hasOverflow = signal<boolean>(false);
+  readonly scrollbarReady = signal<boolean>(false);
+  readonly isScrolling = signal<boolean>(false);
+  readonly isDraggingThumb = signal<boolean>(false);
+  readonly thumbHeightPercent = signal<number>(35);
+  readonly thumbTopPercent = signal<number>(0);
+
+  private resizeObserver?: ResizeObserver;
+  private readyTimer?: ReturnType<typeof setTimeout>;
+  private scrollFadeTimer?: ReturnType<typeof setTimeout>;
+  private dragStartY = 0;
+  private dragStartScrollTop = 0;
 
   private isScrollLocked = false;
   private prevBodyOverflow = '';
@@ -70,15 +85,17 @@ export class GameInstructionsOverlayComponent implements OnInit, AfterViewInit, 
    */
   private readonly onBackdropWheel = (event: WheelEvent): void => {
     const target = event.target as HTMLElement | null;
-    const card = this.cardRef?.nativeElement ?? this.el.nativeElement.querySelector('.game-instructions-card');
-    if (!card || !target || !card.contains(target)) {
+    const viewport =
+      this.scrollViewportRef?.nativeElement ??
+      this.el.nativeElement.querySelector('.card-scroll-viewport');
+    if (!viewport || !target || !viewport.contains(target)) {
       if (event.cancelable) {
         event.preventDefault();
       }
       return;
     }
 
-    if (card.scrollHeight <= card.clientHeight) {
+    if (viewport.scrollHeight <= viewport.clientHeight) {
       if (event.cancelable) {
         event.preventDefault();
       }
@@ -90,15 +107,17 @@ export class GameInstructionsOverlayComponent implements OnInit, AfterViewInit, 
    */
   private readonly onBackdropTouchMove = (event: TouchEvent): void => {
     const target = event.target as HTMLElement | null;
-    const card = this.cardRef?.nativeElement ?? this.el.nativeElement.querySelector('.game-instructions-card');
-    if (!card || !target || !card.contains(target)) {
+    const viewport =
+      this.scrollViewportRef?.nativeElement ??
+      this.el.nativeElement.querySelector('.card-scroll-viewport');
+    if (!viewport || !target || !viewport.contains(target)) {
       if (event.cancelable) {
         event.preventDefault();
       }
       return;
     }
 
-    if (card.scrollHeight <= card.clientHeight) {
+    if (viewport.scrollHeight <= viewport.clientHeight) {
       if (event.cancelable) {
         event.preventDefault();
       }
@@ -116,6 +135,19 @@ export class GameInstructionsOverlayComponent implements OnInit, AfterViewInit, 
       backdrop.addEventListener('touchmove', this.onBackdropTouchMove, { passive: false });
     }
 
+    const viewport = this.scrollViewportRef?.nativeElement;
+    if (viewport && typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.updateScrollbar());
+      this.resizeObserver.observe(viewport);
+    }
+
+    this.updateScrollbar();
+    // Fade in the floating scrollbar smoothly after the balloon-inflate animation settles
+    this.readyTimer = setTimeout(() => {
+      this.updateScrollbar();
+      this.scrollbarReady.set(true);
+    }, 360);
+
     // Focus the primary start button for accessibility
     setTimeout(() => {
       const startBtn = this.el.nativeElement.querySelector('.btn-start-game') as HTMLButtonElement | null;
@@ -129,7 +161,96 @@ export class GameInstructionsOverlayComponent implements OnInit, AfterViewInit, 
       backdrop.removeEventListener('wheel', this.onBackdropWheel);
       backdrop.removeEventListener('touchmove', this.onBackdropTouchMove);
     }
+    this.resizeObserver?.disconnect();
+    if (this.readyTimer) clearTimeout(this.readyTimer);
+    if (this.scrollFadeTimer) clearTimeout(this.scrollFadeTimer);
+    this.stopThumbDrag();
     this.unlockScroll();
+  }
+
+  /**
+   * Updates the custom floating scrollbar position and thumb size on scroll or resize.
+   */
+  onViewportScroll(): void {
+    this.updateScrollbar();
+    this.isScrolling.set(true);
+    if (this.scrollFadeTimer) clearTimeout(this.scrollFadeTimer);
+    this.scrollFadeTimer = setTimeout(() => {
+      this.isScrolling.set(false);
+    }, 650);
+  }
+
+  /**
+   * Jumps scroll position when clicking on the floating scrollbar track.
+   */
+  onScrollbarTrackClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).classList.contains('card-scrollbar-thumb')) {
+      return;
+    }
+    const viewport = this.scrollViewportRef?.nativeElement;
+    const track = event.currentTarget as HTMLElement | null;
+    if (!viewport || !track) return;
+
+    const rect = track.getBoundingClientRect();
+    const clickRatio = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    const maxScroll = viewport.scrollHeight - viewport.clientHeight;
+    viewport.scrollTo({ top: clickRatio * maxScroll, behavior: 'smooth' });
+  }
+
+  /**
+   * Starts dragging the custom scrollbar thumb.
+   */
+  onThumbMouseDown(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const viewport = this.scrollViewportRef?.nativeElement;
+    if (!viewport) return;
+
+    this.isDraggingThumb.set(true);
+    this.dragStartY = event.clientY;
+    this.dragStartScrollTop = viewport.scrollTop;
+
+    window.addEventListener('mousemove', this.onThumbMouseMove);
+    window.addEventListener('mouseup', this.stopThumbDrag);
+  }
+
+  private readonly onThumbMouseMove = (event: MouseEvent): void => {
+    const viewport = this.scrollViewportRef?.nativeElement;
+    const track = this.el.nativeElement.querySelector('.card-custom-scrollbar') as HTMLElement | null;
+    if (!viewport || !track) return;
+
+    const maxScroll = viewport.scrollHeight - viewport.clientHeight;
+    const trackHeight = track.clientHeight;
+    const usableTrack = trackHeight * (1 - this.thumbHeightPercent() / 100);
+    if (usableTrack <= 0 || maxScroll <= 0) return;
+
+    const deltaY = event.clientY - this.dragStartY;
+    viewport.scrollTop = this.dragStartScrollTop + (deltaY / usableTrack) * maxScroll;
+  };
+
+  private readonly stopThumbDrag = (): void => {
+    this.isDraggingThumb.set(false);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('mousemove', this.onThumbMouseMove);
+      window.removeEventListener('mouseup', this.stopThumbDrag);
+    }
+  };
+
+  private updateScrollbar(): void {
+    const viewport = this.scrollViewportRef?.nativeElement;
+    if (!viewport) return;
+
+    const overflow = viewport.scrollHeight > viewport.clientHeight + 2;
+    this.hasOverflow.set(overflow);
+    if (!overflow) return;
+
+    const ratio = viewport.clientHeight / viewport.scrollHeight;
+    const thumbHeight = Math.max(22, Math.min(72, ratio * 100));
+    const maxScroll = viewport.scrollHeight - viewport.clientHeight;
+    const progress = maxScroll > 0 ? Math.max(0, Math.min(1, viewport.scrollTop / maxScroll)) : 0;
+
+    this.thumbHeightPercent.set(thumbHeight);
+    this.thumbTopPercent.set(progress * (100 - thumbHeight));
   }
 
   /**

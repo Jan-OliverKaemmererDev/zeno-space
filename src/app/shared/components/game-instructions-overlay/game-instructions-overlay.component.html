@@ -17,46 +17,68 @@
     <div class="card-glow" aria-hidden="true"></div>
     <div class="card-glass-sheen" aria-hidden="true"></div>
 
-    <!-- Header: Title & Close Button in First Row -->
-    <app-game-instructions-header
-      [title]="game.title"
-      (close)="handleClose()"
-    ></app-game-instructions-header>
-
-    <!-- Main Content: Subtitle & Description -->
-    <app-game-instructions-intro
-      [subtitle]="game.subtitle"
-      [description]="game.description"
-      [objective]="game.controls?.objective"
-    ></app-game-instructions-intro>
-
-    <!-- Controls Section: Only relevant keys & mouse inputs -->
-    <div class="game-instructions-controls">
-      <h3 class="controls-heading">
-        <span class="controls-pill">Steuerung</span>
-      </h3>
-
-      <div class="controls-grid">
-        <!-- 1. Keyboard Controls (Only shown if keyboard is configured) -->
-        @if (game.controls?.keyboard && game.controls!.keyboard!.length > 0) {
-          <app-game-instructions-keyboard
-            [controls]="game.controls!.keyboard!"
-          ></app-game-instructions-keyboard>
-        }
-
-        <!-- 2. Mouse Controls (Only shown if mouse is configured) -->
-        @if (game.controls?.mouse) {
-          <app-game-instructions-mouse
-            [mouse]="game.controls!.mouse!"
-          ></app-game-instructions-mouse>
-        }
+    <!-- Custom Floating Overlay Scrollbar (centered & shortened on right edge) -->
+    @if (hasOverflow()) {
+      <div
+        class="card-custom-scrollbar"
+        [class.is-visible]="scrollbarReady()"
+        [class.is-scrolling]="isScrolling()"
+        [class.is-dragging]="isDraggingThumb()"
+        aria-hidden="true"
+        (mousedown)="onScrollbarTrackClick($event)"
+      >
+        <div
+          class="card-scrollbar-thumb"
+          [style.height.%]="thumbHeightPercent()"
+          [style.top.%]="thumbTopPercent()"
+          (mousedown)="onThumbMouseDown($event)"
+        ></div>
       </div>
-    </div>
+    }
 
-    <!-- Footer: Primary "Spiel starten" Button on Bottom Right -->
-    <app-game-instructions-footer
-      [gameTitle]="game.title"
-      (startGame)="handleStartGame()"
-    ></app-game-instructions-footer>
+    <!-- Scrollable Inner Viewport -->
+    <div #scrollViewportRef class="card-scroll-viewport" (scroll)="onViewportScroll()">
+      <!-- Header: Title & Close Button in First Row -->
+      <app-game-instructions-header
+        [title]="game.title"
+        (close)="handleClose()"
+      ></app-game-instructions-header>
+
+      <!-- Main Content: Subtitle & Description -->
+      <app-game-instructions-intro
+        [subtitle]="game.subtitle"
+        [description]="game.description"
+        [objective]="game.controls?.objective"
+      ></app-game-instructions-intro>
+
+      <!-- Controls Section: Only relevant keys & mouse inputs -->
+      <div class="game-instructions-controls">
+        <h3 class="controls-heading">
+          <span class="controls-pill">Steuerung</span>
+        </h3>
+
+        <div class="controls-grid">
+          <!-- 1. Keyboard Controls (Only shown if keyboard is configured) -->
+          @if (game.controls?.keyboard && game.controls!.keyboard!.length > 0) {
+            <app-game-instructions-keyboard
+              [controls]="game.controls!.keyboard!"
+            ></app-game-instructions-keyboard>
+          }
+
+          <!-- 2. Mouse Controls (Only shown if mouse is configured) -->
+          @if (game.controls?.mouse) {
+            <app-game-instructions-mouse
+              [mouse]="game.controls!.mouse!"
+            ></app-game-instructions-mouse>
+          }
+        </div>
+      </div>
+
+      <!-- Footer: Primary "Spiel starten" Button on Bottom Right -->
+      <app-game-instructions-footer
+        [gameTitle]="game.title"
+        (startGame)="handleStartGame()"
+      ></app-game-instructions-footer>
+    </div>
   </div>
 </div>
