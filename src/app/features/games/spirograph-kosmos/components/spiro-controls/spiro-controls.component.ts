@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   SpiroGearConfig,
@@ -52,9 +52,20 @@ export class SpiroControlsComponent {
     { label: 'Loch 4 (Rand)', factor: 0.92 },
   ];
 
+  private readonly el = inject(ElementRef);
+
   // Active control panel tab
   readonly activeTab = signal<'gears' | 'colors' | 'presets'>('gears');
-  readonly isCollapsed = signal<boolean>(false);
+  readonly isCollapsed = signal<boolean>(true);
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.isCollapsed()) return;
+    const target = event.target as Node | null;
+    if (target && target.isConnected && !this.el.nativeElement.contains(target)) {
+      this.isCollapsed.set(true);
+    }
+  }
 
   setTab(tab: 'gears' | 'colors' | 'presets'): void {
     this.activeTab.set(tab);
